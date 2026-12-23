@@ -723,3 +723,31 @@ describe('HPP', function () {
     });
 
 });
+
+describe('HPP whitelist restore', function () {
+
+    it('should not restore inherited Object.prototype members that were never set aside', function () {
+
+        var hpp = require('../../lib/index.js');
+        var req = { query: { toString: 'abc', constructor: 'xyz', a: '1' } };
+
+        hpp({ whitelist: [ 'toString', 'constructor', 'hasOwnProperty', 'valueOf' ] })(req, {}, function () {});
+
+        expect(req.query).to.eql({ toString: 'abc', constructor: 'xyz', a: '1' });
+        expect(Object.prototype.hasOwnProperty.call(req.query, 'valueOf')).to.equal(false);
+        expect(Object.prototype.hasOwnProperty.call(req.query, 'hasOwnProperty')).to.equal(false);
+
+    });
+
+    it('should still restore whitelisted parameters that were set aside', function () {
+
+        var hpp = require('../../lib/index.js');
+        var req = { query: { filter: [ 'a', 'b' ] } };
+
+        hpp({ whitelist: [ 'filter' ] })(req, {}, function () {});
+
+        expect(req.query.filter).to.eql([ 'a', 'b' ]);
+
+    });
+
+});
